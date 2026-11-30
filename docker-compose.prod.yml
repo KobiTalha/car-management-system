@@ -1,0 +1,56 @@
+# Production stack: PostgreSQL + API + nginx reverse proxy.
+# Usage:
+#   cp .env.example .env   # then set real values (NODE_ENV=production,
+#                          # a long random JWT_SECRET, DB_SYNCHRONIZE=false,
+#                          # DB_SEED=false, your CORS_ORIGIN)
+#   docker compose -f docker-compose.prod.yml up -d db
+#   docker compose -f docker-compose.prod.yml run --rm api npm run migration:run
+#   docker compose -f docker-compose.prod.yml up -d --build
+# The API is only reachable through nginx on port 80.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      POSTGRES_DB: ${DB_NAME:-car_management}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ${DB_NAME:-car_management}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    # Not published to the host in production.
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_SYNCHRONIZE: "false"
+      DB_SEED: "false"
+      SWAGGER_ENABLED: "false"
+    volumes:
+      - car_uploads:/app/uploads
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  pgdata:
+  car_uploads:

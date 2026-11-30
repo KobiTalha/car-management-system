@@ -1,0 +1,1 @@
+{"compilerOptions":{"allowSyntheticDefaultImports":true,"baseUrl":"./","declaration":true,"emitDecoratorMetadata":true,"experimentalDecorators":true,"forceConsistentCasingInFileNames":false,"incremental":true,"module":"commonjs","noImplicitAny":false,"outDir":"./dist","removeComments":true,"skipLibCheck":true,"sourceMap":true,"strictNullChecks":false,"target":"ES2022"}}

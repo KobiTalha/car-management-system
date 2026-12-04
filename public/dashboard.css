@@ -79,7 +79,7 @@ input:not([type=file]),select,textarea { width:100%; min-width:0; min-height:38p
 .price { color:var(--accent2); font-weight:760; font-size:16px }
 .badge { display:inline-block; padding:3px 7px; border-radius:6px; color:var(--text); background:var(--panel2); font-size:10px; font-weight:750; text-transform:capitalize; white-space:nowrap }
 .badge.available { background:#dcecdf; color:#245438 } .badge.reserved { background:#f7ebcd; color:#654709 }
-.badge.sold { background:#f0dfe0; color:#782f35 } .badge.maintenance { background:#dce9f1; color:#244f6a }
+.badge.sold { background:#f0dfe0; color:#782f35 } .badge.in_maintenance { background:#dce9f1; color:#244f6a }
 .empty { text-align:center; margin-top:5px; padding:36px 12px; border:1px dashed var(--line); border-radius:var(--radius); color:var(--muted) }
 dialog { width:min(680px,calc(100% - 24px)); max-height:calc(100dvh - 32px); padding:0; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:var(--radius) }
 dialog::backdrop { background:#0a170bb3 }
@@ -133,4 +133,43 @@ footer { display:flex; justify-content:space-between; gap:9px; margin-top:30px; 
 @media (prefers-reduced-motion:reduce) {
   html { scroll-behavior:auto }
   *,*::before,*::after { transition:none!important }
+}
+
+/* Dashboard interactions and alternate theme. */
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --bg:#182019; --panel:#222c23; --panel2:#29352b; --line:#405043;
+  --text:#f0f4e9; --muted:#b9c7b4; --accent:#d6ed88; --accent-ink:#233019;
+  --accent2:#bce790; --danger:#b7494d; --warn:#eab758;
+  --hero:#344731; --hero-ink:#edf5d9; --rail:#131b14;
+}
+:root[data-theme=dark] .hero h1 span { color:#d6ed88 }
+[hidden] { display:none!important }
+.card { display:block; width:100%; min-height:0; padding:0; border-radius:var(--radius); font:inherit }
+.card .body,.card .meta { display:block }
+.card .card-price { display:flex; justify-content:space-between; align-items:center; gap:5px }
+.card .noimg svg,.detail-placeholder svg { width:64px; height:34px }
+.card .noimg,.detail-placeholder { color:var(--accent2) }
+.detail-placeholder { height:178px; border-radius:10px }
+.results-bar,.pagination { display:flex; align-items:center; gap:9px; color:var(--muted); font-size:12px }
+.results-bar { margin:13px 0 10px }
+.results-bar p { flex:1; margin:0 }
+.results-bar select { width:auto; max-width:58% }
+.pagination { margin-top:14px; justify-content:center }
+.pagination button { white-space:nowrap }
+.gallery-photo { padding:1px; border:0; background:transparent }
+.timeline { margin-top:17px; padding-top:13px; border-top:1px solid var(--line) }
+.timeline h3 { margin:0 0 7px; font-size:14px }
+.timeline ol { margin:0; padding-left:20px; color:var(--muted); font-size:12px }
+.timeline li { padding:3px 0 }
+.timeline time { color:var(--text); margin-left:4px }
+.detail-description { color:var(--muted); font-size:13px; white-space:pre-wrap; overflow-wrap:anywhere }
+.file-picker { position:relative; display:inline-flex; align-items:center; padding:7px 13px; min-height:38px; border:1px solid var(--line); border-radius:9px; font-size:13px; font-weight:650; overflow:hidden }
+.file-picker input { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer }
+.file-picker:focus-within { outline:3px solid #8b961d; outline-offset:3px }
+@media(max-width:475px) {
+  .top-controls { gap:5px }
+  .health { font-size:10px; padding:5px 6px }
+  .top-controls button { padding:6px 7px; font-size:11px }
+  .results-bar label { display:none }
 }

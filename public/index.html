@@ -31,6 +31,7 @@
       <div class="crumb"><span>Workspace</span><span aria-hidden="true">/</span><b>Fleet overview</b></div>
       <div class="top-controls">
         <div class="health" role="status"><span class="dot" id="healthDot" aria-hidden="true"></span><span id="healthText">Checking API…</span></div>
+        <button id="themeBtn" class="secondary" type="button" aria-label="Dark theme" aria-pressed="false">Dark theme</button>
         <div class="userbox" id="userBox"></div>
       </div>
     </header>
@@ -51,9 +52,9 @@
       </section>
 
       <section class="stats" aria-label="Inventory summary">
-        <div class="stat"><span class="stat-icon" aria-hidden="true">▤</span><span>Vehicles shown</span><b id="stTotal">–</b></div>
-        <div class="stat"><span class="stat-icon" aria-hidden="true">✓</span><span>Available</span><b id="stAvail">–</b></div>
-        <div class="stat"><span class="stat-icon" aria-hidden="true">$</span><span>Listed value</span><b id="stValue">–</b></div>
+        <div class="stat"><span class="stat-icon" aria-hidden="true">▤</span><span>Matching vehicles</span><b id="stTotal">–</b></div>
+        <div class="stat"><span class="stat-icon" aria-hidden="true">✓</span><span>Available on page</span><b id="stAvail">–</b></div>
+        <div class="stat"><span class="stat-icon" aria-hidden="true">$</span><span>Value on page</span><b id="stValue">–</b></div>
       </section>
 
       <section id="fleet" aria-labelledby="fleet-title">
@@ -65,16 +66,29 @@
           <label class="search-field"><span>Search vehicles</span><input type="search" id="q" placeholder="Make, model or color" /></label>
           <label><span>Make</span><select id="fMake"><option value="">All makes</option></select></label>
           <label><span>Status</span><select id="fStatus">
-            <option value="">Any status</option><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option><option value="maintenance">Maintenance</option>
+            <option value="">Any status</option><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option><option value="in_maintenance">Maintenance</option>
           </select></label>
           <label><span>Fuel</span><select id="fFuel">
-            <option value="">Any fuel</option><option value="petrol">Petrol</option><option value="diesel">Diesel</option><option value="electric">Electric</option><option value="hybrid">Hybrid</option>
+            <option value="">Any fuel</option><option value="petrol">Petrol</option><option value="diesel">Diesel</option><option value="cng">CNG</option><option value="electric">Electric</option><option value="hybrid">Hybrid</option>
           </select></label>
           <label><span>Max price (USD)</span><input type="number" id="fMaxPrice" placeholder="Any price" min="0" /></label>
           <button class="secondary" id="clearBtn">Reset</button>
         </div>
-        <div class="grid" id="grid"></div>
-        <div class="empty" id="empty" style="display:none">No vehicles match. Try clearing the filters.</div>
+        <div class="results-bar">
+          <p id="resultText" role="status">Loading vehicles…</p>
+          <label for="fSort">Sort by</label>
+          <select id="fSort">
+            <option value="-createdAt">Newest listed</option><option value="price">Price: low to high</option>
+            <option value="-price">Price: high to low</option><option value="-year">Model year: newest</option>
+            <option value="mileage">Lowest mileage</option>
+          </select>
+        </div>
+        <div class="grid" id="grid" aria-busy="true"></div>
+        <div class="empty" id="empty" hidden></div>
+        <nav id="pagination" class="pagination" aria-label="Inventory pages" hidden>
+          <button id="prevPage" class="secondary" type="button">Previous</button><span id="pageText"></span>
+          <button id="nextPage" class="secondary" type="button">Next</button>
+        </nav>
       </section>
       <footer><span>Car Management System</span><a href="/api/docs">API reference <span aria-hidden="true">↗</span></a></footer>
     </main>
@@ -98,11 +112,11 @@
       <label>Price<input name="price" type="number" required min="0" step="0.01" /></label>
       <label>Mileage<input name="mileage" type="number" required min="0" /></label>
       <label>Fuel
-        <select name="fuelType"><option>petrol</option><option>diesel</option><option>electric</option><option>hybrid</option></select></label>
+        <select name="fuelType"><option>petrol</option><option>diesel</option><option>electric</option><option>hybrid</option><option value="cng">CNG</option></select></label>
       <label>Transmission
         <select name="transmission"><option>automatic</option><option>manual</option></select></label>
       <label>Status
-        <select name="status"><option>available</option><option>reserved</option><option>sold</option><option>maintenance</option></select></label>
+        <select name="status"><option>available</option><option>reserved</option><option>sold</option><option value="in_maintenance">In maintenance</option></select></label>
       <label class="wide">Description<textarea name="description" rows="2"></textarea></label>
       <div class="wide actions"><button type="submit" id="carSaveBtn">Save car</button></div>
     </form>

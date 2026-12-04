@@ -145,7 +145,7 @@ footer { display:flex; justify-content:space-between; gap:9px; margin-top:30px; 
 }
 :root[data-theme=dark] .hero h1 span { color:#d6ed88 }
 [hidden] { display:none!important }
-.card { display:block; width:100%; min-height:0; padding:0; border-radius:var(--radius); font:inherit }
+.card { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; width:100%; min-height:0; padding:0; border-radius:var(--radius); font:inherit }
 .card .body,.card .meta { display:block }
 .card .card-price { display:flex; justify-content:space-between; align-items:center; gap:5px }
 .card .noimg svg,.detail-placeholder svg { width:64px; height:34px }

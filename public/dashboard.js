@@ -2,6 +2,12 @@
 
 const API = '/api';
 const PAGE_SIZE = 12;
+const photoHosts = new Set([
+  'autopro8.mediacdn.vn', 'carblo.net', 'cdn-ds.com', 'cdn.autoversed.com', 'img.tinxe.vn',
+  'media-mbst-pub-ue1.s3.amazonaws.com', 'media.icdn.hu', 'rpmweb.ca', 'static0.carbuzzimages.com',
+  'wallpapercave.com', 'www.myautostrada.com',
+]);
+const missingPhoto = '/car-photo-placeholder.svg';
 const $ = (selector) => document.querySelector(selector);
 const grid = $('#grid');
 const detailDlg = $('#detailDlg');
@@ -34,9 +40,17 @@ function photoUrl(value) {
   if (!value) return '';
   try {
     const u = new URL(value, location.origin);
-    return u.origin === location.origin && u.pathname.startsWith('/uploads/') ? u.pathname + u.search : '';
+    if (u.origin === location.origin && u.pathname.startsWith('/uploads/')) return u.pathname + u.search;
+    if (u.protocol === 'https:' && !u.port && !u.username && !u.password && photoHosts.has(u.hostname)) return u.href;
+    return '';
   } catch { return ''; }
 }
+// Image failures do not bubble; catch them at the document before showing a fallback.
+document.addEventListener('error', (event) => {
+  const img = event.target;
+  if (img instanceof HTMLImageElement && img.matches('.card img, .gallery-main, .gallery-photo img')
+      && img.getAttribute('src') !== missingPhoto) img.src = missingPhoto;
+}, true);
 const money = (n) => Number.isFinite(Number(n)) && n != null ? currency.format(Number(n)) : '—';
 const unreadableDate = (value) => !value || Number.isNaN(new Date(value).getTime());
 const entityPath = (id) => '/cars/' + encodeURIComponent(id);
@@ -142,7 +156,7 @@ function renderGrid(cars, total) {
     const photos = photosFor(car);
     const picture = photos.find((p) => p.isPrimary) || photos[0];
     return `<button type="button" class="card" data-row="${index}">
-      ${picture ? `<img src="${escapeHtml(photoUrl(picture.url))}" alt="" loading="lazy" />` : `<span class="noimg">${carIcon}</span>`}
+      ${picture ? `<img src="${escapeHtml(photoUrl(picture.url))}" alt="" loading="lazy" referrerpolicy="no-referrer" />` : `<span class="noimg">${carIcon}</span>`}
       <span class="body"><span class="card-price"><strong>${escapeHtml(title(car))}</strong>
       <span class="badge ${validStatus.has(car.status) ? car.status : ''}">${escapeHtml(statusLabel(car.status))}</span></span>
       <span class="price">${money(car.price)}</span><span class="meta">${escapeHtml(car.color)} · ${number.format(Number(car.mileage))} mi · ${escapeHtml(car.fuelType)} · ${escapeHtml(car.transmission)}</span></span></button>`;
@@ -229,9 +243,9 @@ function renderDetail(car) {
     ['Transmission', car.transmission], ['VIN', car.vin],
   ];
   $('#dBody').innerHTML = `
-    ${photos.length ? `<img class="gallery-main" id="gMain" src="${escapeHtml(photoUrl(photos[0].url))}" alt="${escapeHtml(title(car))}, photo 1" />
+    ${photos.length ? `<img class="gallery-main" id="gMain" referrerpolicy="no-referrer" src="${escapeHtml(photoUrl(photos[0].url))}" alt="${escapeHtml(title(car))}, photo 1" />
       <div class="thumbs">${photos.map((photo, i) => `<button class="gallery-photo" type="button" aria-label="Show photo ${i + 1}" aria-pressed="${i === 0}">
-        <img src="${escapeHtml(photoUrl(photo.url))}" alt="" /></button>`).join('')}</div>`
+        <img src="${escapeHtml(photoUrl(photo.url))}" alt="" referrerpolicy="no-referrer" /></button>`).join('')}</div>`
       : `<div class="detail-placeholder">${carIcon}</div>`}
     <div class="specs">${fields.map(([label, value]) => `<div><b>${label}</b>${escapeHtml(value)}</div>`).join('')}</div>
     ${car.description ? `<p class="detail-description">${escapeHtml(car.description)}</p>` : ''}

@@ -29,7 +29,11 @@ async function createServer() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const config = app.get(ConfigService);
 
-  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  app.use(helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    // Seeded photos come from remote HTTPS image hosts; other CSP directives stay strict.
+    contentSecurityPolicy: { directives: { imgSrc: ["'self'", 'data:', 'https:'] } },
+  }));
 
   app.use((req: Request & { requestId?: string }, res: Response, next: NextFunction) => {
     req.requestId = (req.headers['x-request-id'] as string) ?? randomUUID();

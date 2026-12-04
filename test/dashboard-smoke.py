@@ -22,6 +22,14 @@ CARS = [
     for i in range(1, 14)
 ]
 
+PHOTO_ROOT = 'https://carblo.net/smoke-test'
+CARS[2]['photos'] = [
+    {'url': f'{PHOTO_ROOT}/cover.svg?size=small&fit=crop', 'isPrimary': True},
+    {'url': '/uploads/smoke-test/alternate.svg', 'isPrimary': False},
+    {'url': 'https://example.invalid/not-allowed.svg', 'isPrimary': False},
+]
+CARS[3]['photos'] = [{'url': f'{PHOTO_ROOT}/gone.svg', 'isPrimary': True}]
+
 
 class Fixture(SimpleHTTPRequestHandler):
     def log_message(self, *_args):
@@ -81,11 +89,21 @@ def main():
             page = browser.new_page(viewport={'width': 1440, 'height': 900}, color_scheme='light')
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))
+            image = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"/>'
+            page.route(f'{PHOTO_ROOT}/cover.svg*',
+                       lambda route: route.fulfill(content_type='image/svg+xml', body=image))
+            page.route('**/uploads/smoke-test/alternate.svg',
+                       lambda route: route.fulfill(content_type='image/svg+xml', body=image))
+            page.route(f'{PHOTO_ROOT}/gone.svg', lambda route: route.fulfill(status=404))
             page.goto(f'http://127.0.0.1:{server.server_port}/')
             expect(page.get_by_role('heading', name='Fleet overview.')).to_be_visible()
             expect(page.locator('#grid .card')).to_have_count(12)
             expect(page.locator('#resultText')).to_have_text('Showing 1–12 of 13')
             expect(page.get_by_text('API + database online')).to_be_visible()
+            expect(page.get_by_role('button', name='2020 Acme Model 03', exact=False).locator('img')).to_have_attribute(
+                'src', f'{PHOTO_ROOT}/cover.svg?size=small&fit=crop')
+            expect(page.get_by_role('button', name='2020 Acme Model 04', exact=False).locator('img')).to_have_attribute(
+                'src', '/car-photo-placeholder.svg')
             page.get_by_role('button', name='Next').click()
             expect(page.locator('#resultText')).to_have_text('Showing 13–13 of 13')
             expect(page.locator('#grid .card')).to_have_count(1)
@@ -98,6 +116,11 @@ def main():
             expect(page.get_by_role('dialog')).to_be_visible()
             expect(page.get_by_text('Label: <maintenance> & records', exact=True)).to_be_visible()
             expect(page.get_by_text('Vehicle details updated')).to_be_visible()
+            expect(page.locator('#gMain')).to_have_attribute('src', f'{PHOTO_ROOT}/cover.svg?size=small&fit=crop')
+            page.wait_for_function("document.querySelector('#gMain').naturalWidth === 32")
+            expect(page.locator('.gallery-photo')).to_have_count(2)
+            page.get_by_role('button', name='Show photo 2').click()
+            expect(page.locator('#gMain')).to_have_attribute('src', '/uploads/smoke-test/alternate.svg')
             expect(page.locator('#deleteBtn')).to_have_count(0)
             page.keyboard.press('Escape')
             page.get_by_role('button', name='Dark theme').click()
@@ -124,7 +147,7 @@ def main():
             assert not errors, errors
             browser.close()
         server.shutdown()
-    print('Dashboard smoke passed: loading, filters, sort, pagination, detail, theme, auth, mobile.')
+    print('Dashboard smoke passed: loading, filters, sort, pagination, detail, photos, theme, auth, mobile.')
 
 
 if __name__ == '__main__':

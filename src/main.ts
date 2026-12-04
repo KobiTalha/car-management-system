@@ -16,7 +16,11 @@ async function bootstrap() {
   const isProduction = config.get<string>('NODE_ENV') === 'production';
 
   // Security headers (XSS, clickjacking, MIME sniffing, ...)
-  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  app.use(helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    // Seeded photos come from remote HTTPS image hosts; other CSP directives stay strict.
+    contentSecurityPolicy: { directives: { imgSrc: ["'self'", 'data:', 'https:'] } },
+  }));
 
   // Correlation id on every request — also used in error responses and logs.
   app.use((req: Request & { requestId?: string }, res: Response, next: NextFunction) => {
